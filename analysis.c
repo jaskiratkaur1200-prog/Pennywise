@@ -1,259 +1,226 @@
-
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-struct Expense
-{
+#define MAX 500
+
+struct Transaction {
     int id;
-    char category[20];
+    char title[50];
+    char category[30];
     float amount;
+    char type[15];
 };
 
-struct Expense a1[100];
-
+struct Transaction transactions[MAX];
 int count = 0;
-float income, budget;
 
+// Save transactions to file
+void saveData() {
+    FILE *fp = fopen("expenses.dat", "wb");
 
-// FUNCTION 1: ADD EXPENSE
-
-void addExpense()
-{
-    int ch;
-
-    if(count >= 100)
-    {
-        printf("Expense limit reached!\n");
+    if (fp == NULL) {
+        printf("\nError saving data!\n");
         return;
     }
 
-    printf("\n1. Food\n2. Transport\n3. Shopping\n");
-    printf("4. Entertainment\n5. Education\n6. Other\n");
+    fwrite(&count, sizeof(int), 1, fp);
+    fwrite(transactions, sizeof(struct Transaction), count, fp);
+
+    fclose(fp);
+}
+
+// Load transactions from file
+void loadData() {
+    FILE *fp = fopen("expenses.dat", "rb");
+
+    if (fp == NULL)
+        return;
+
+    fread(&count, sizeof(int), 1, fp);
+
+    if (count < 0 || count > MAX) {
+        count = 0;
+        fclose(fp);
+        return;
+    }
+
+    fread(transactions, sizeof(struct Transaction),
+          count, fp);
+
+    fclose(fp);
+}
+
+// Add transaction
+void addTransaction() {
+    if (count >= MAX) {
+        printf("\nTransaction limit reached!\n");
+        return;
+    }
+
+    struct Transaction t;
+
+    t.id = count + 1;
+
+    printf("\nEnter transaction title: ");
+    scanf(" %49[^\n]", t.title);
 
     printf("Enter category: ");
-    scanf("%d", &ch);
-
-    switch(ch)
-    {
-        case 1: strcpy(a1[count].category, "Food"); break;
-        case 2: strcpy(a1[count].category, "Transport"); break;
-        case 3: strcpy(a1[count].category, "Shopping"); break;
-        case 4: strcpy(a1[count].category, "Entertainment"); break;
-        case 5: strcpy(a1[count].category, "Education"); break;
-        case 6: strcpy(a1[count].category, "Other"); break;
-
-        default:
-            printf("Invalid category!\n");
-            return;
-    }
+    scanf(" %29[^\n]", t.category);
 
     printf("Enter amount: ");
-
-    if(scanf("%f", &a1[count].amount) != 1)
-    {
+    if (scanf("%f", &t.amount) != 1 || t.amount <= 0) {
         printf("Invalid amount!\n");
-        while(getchar() != '\n');
+        while (getchar() != '\n');
         return;
     }
 
-    if(a1[count].amount <= 0)
-    {
-        printf("Amount must be greater than zero!\n");
+    int choice;
+
+    printf("\n1. Income");
+    printf("\n2. Expense");
+    printf("\nChoose type: ");
+    if (scanf("%d", &choice) != 1) {
+        printf("Invalid choice!\n");
+        while (getchar() != '\n');
         return;
     }
 
-    a1[count].id = count + 1;
+    if (choice == 1)
+        strcpy(t.type, "Income");
+    else if (choice == 2)
+        strcpy(t.type, "Expense");
+    else {
+        printf("Invalid transaction type!\n");
+        return;
+    }
+
+    transactions[count] = t;
     count++;
 
-    printf("Expense added successfully!\n");
+    saveData();
+
+    printf("\nTransaction added successfully!\n");
 }
 
-
-// FUNCTION 2: TOTAL EXPENSE
-
-float totalExpense()
-{
-    float total = 0;
-    int i;
-
-    for(i = 0; i < count; i++)
-    {
-        total = total + a1[i].amount;
-    }
-
-    return total;
-}
-
-
-// FUNCTION 3: VIEW EXPENSES
-
-void viewExpenses()
-{
-    int i;
-
-    if(count == 0)
-    {
-        printf("\nNo expenses recorded!\n");
+// View transactions
+void viewTransactions() {
+    if (count == 0) {
+        printf("\nNo transactions found!\n");
         return;
     }
 
-    printf("\n========== ALL EXPENSES ==========\n");
+    printf("\n========== TRANSACTION HISTORY ==========\n");
 
-    for(i = 0; i < count; i++)
-    {
-        printf("\nID: %d", a1[i].id);
-        printf("\nCategory: %s", a1[i].category);
-        printf("\nAmount: Rs %.2f\n", a1[i].amount);
+    printf("%-5s %-20s %-15s %-12s %-10s\n",
+           "ID", "Title", "Category", "Amount", "Type");
+
+    for (int i = 0; i < count; i++) {
+        printf("%-5d %-20s %-15s Rs.%-8.2f %-10s\n",
+               transactions[i].id,
+               transactions[i].title,
+               transactions[i].category,
+               transactions[i].amount,
+               transactions[i].type);
     }
 }
 
+// Calculate balance
+void showBalance() {
+    float income = 0, expense = 0;
 
-// FUNCTION 4: FINANCIAL SUMMARY
-
-void financialSummary()
-{
-    float total = totalExpense();
+    for (int i = 0; i < count; i++) {
+        if (strcmp(transactions[i].type, "Income") == 0)
+            income += transactions[i].amount;
+        else
+            expense += transactions[i].amount;
+    }
 
     printf("\n========== FINANCIAL SUMMARY ==========\n");
 
-    printf("Total Income: Rs %.2f\n", income);
-    printf("Total Expenses: Rs %.2f\n", total);
-    printf("Available Balance: Rs %.2f\n", income - total);
-    printf("Remaining Budget: Rs %.2f\n", budget - total);
+    printf("Total Income   : Rs. %.2f\n", income);
+    printf("Total Expenses : Rs. %.2f\n", expense);
+    printf("Current Balance: Rs. %.2f\n",
+           income - expense);
 }
 
+// Delete transaction
+void deleteTransaction() {
+    int id, found = 0;
 
-// FUNCTION 5: CATEGORY ANALYSIS
+    printf("\nEnter transaction ID to delete: ");
 
-void categoryAnalysis()
-{
-    char categories[6][20] =
-    {
-        "Food", "Transport", "Shopping",
-        "Entertainment", "Education", "Other"
-    };
-
-    float totals[6] = {0};
-
-    int i, j;
-
-    if(count == 0)
-    {
-        printf("\nNo expenses available!\n");
+    if (scanf("%d", &id) != 1) {
+        printf("Invalid ID!\n");
+        while (getchar() != '\n');
         return;
     }
 
-    for(i = 0; i < count; i++)
-    {
-        for(j = 0; j < 6; j++)
-        {
-            if(strcmp(a1[i].category, categories[j]) == 0)
-            {
-                totals[j] = totals[j] + a1[i].amount;
+    for (int i = 0; i < count; i++) {
+        if (transactions[i].id == id) {
+            for (int j = i; j < count - 1; j++) {
+                transactions[j] = transactions[j + 1];
             }
+
+            count--;
+            found = 1;
+            break;
         }
     }
 
-    printf("\n========== CATEGORY ANALYSIS ==========\n");
-
-    for(i = 0; i < 6; i++)
-    {
-        printf("%s: Rs %.2f\n", categories[i], totals[i]);
+    if (found) {
+        saveData();
+        printf("\nTransaction deleted successfully!\n");
+    } else {
+        printf("\nTransaction ID not found!\n");
     }
 }
 
-
-// FUNCTION 6: BUDGET ALERT
-
-void budgetAlert()
-{
-    float total = totalExpense();
-
-    printf("\n========== BUDGET ALERT ==========\n");
-
-    printf("Budget Used: %.2f%%\n", (total / budget) * 100);
-
-    if(total >= budget)
-    {
-        printf("ALERT! Budget limit reached or exceeded.\n");
-    }
-    else if(total >= budget * 0.8)
-    {
-        printf("WARNING! 80%% of budget used.\n");
-    }
-    else
-    {
-        printf("You are within your budget.\n");
-    }
-}
-
-
-// MAIN FUNCTION
-
-int main()
-{
+// Main menu
+int main() {
     int choice;
 
-    printf("Enter Monthly Income: Rs ");
+    loadData();
 
-    if(scanf("%f", &income) != 1 || income < 0)
-    {
-        printf("Invalid income!\n");
-        return 0;
-    }
+    printf("\n====================================");
+    printf("\n       PERSONAL EXPENSE TRACKER");
+    printf("\n====================================");
 
-    printf("Enter Monthly Budget: Rs ");
-
-    if(scanf("%f", &budget) != 1 || budget <= 0)
-    {
-        printf("Invalid budget!\n");
-        return 0;
-    }
-
-    do
-    {
-        printf("\n\n========== EXPENSE TRACKER ==========\n");
-
-        printf("1. Add Expense\n");
-        printf("2. View Expenses\n");
-        printf("3. Financial Summary\n");
-        printf("4. Category Analysis\n");
-        printf("5. Budget Alert\n");
-        printf("6. Exit\n");
-
+    do {
+        printf("\n\n============= MAIN MENU =============");
+        printf("\n1. Add Income / Expense");
+        printf("\n2. View All Transactions");
+        printf("\n3. View Financial Summary");
+        printf("\n4. Delete Transaction");
+        printf("\n5. Exit");
+        printf("\n=====================================");
         printf("\nEnter your choice: ");
 
-        if(scanf("%d", &choice) != 1)
-        {
-            printf("Invalid input!\n");
-            while(getchar() != '\n');
-            choice = 0;
+        if (scanf("%d", &choice) != 1) {
+            printf("\nInvalid input! Enter a number.\n");
+            while (getchar() != '\n');
             continue;
         }
 
-        switch(choice)
-        {
+        switch (choice) {
             case 1:
-                addExpense();
+                addTransaction();
                 break;
 
             case 2:
-                viewExpenses();
+                viewTransactions();
                 break;
 
             case 3:
-                financialSummary();
+                showBalance();
                 break;
 
             case 4:
-                categoryAnalysis();
+                deleteTransaction();
                 break;
 
             case 5:
-                budgetAlert();
-                break;
-
-            case 6:
+                saveData();
                 printf("\nThank you for using Expense Tracker!\n");
                 break;
 
@@ -261,7 +228,7 @@ int main()
                 printf("\nInvalid choice! Try again.\n");
         }
 
-    } while(choice != 6);
+    } while (choice != 5);
 
     return 0;
 }
