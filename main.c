@@ -9,7 +9,7 @@ struct Expense
     float amount;
 };
 
-struct Expense e[100];
+struct Expense a[100];
 
 int count = 0;
 int nextId = 1;
@@ -94,27 +94,27 @@ void addExpense()
     switch(choice)
     {
         case 1:
-            strcpy(e[count].category, "Food");
+            strcpy(a[count].category, "Food");
             break;
 
         case 2:
-            strcpy(e[count].category, "Transport");
+            strcpy(a[count].category, "Transport");
             break;
 
         case 3:
-            strcpy(e[count].category, "Shopping");
+            strcpy(a[count].category, "Shopping");
             break;
 
         case 4:
-            strcpy(e[count].category, "Entertainment");
+            strcpy(a[count].category, "Entertainment");
             break;
 
         case 5:
-            strcpy(e[count].category, "Education");
+            strcpy(a[count].category, "Education");
             break;
 
         case 6:
-            strcpy(e[count].category, "Other");
+            strcpy(a[count].category, "Other");
             break;
 
         default:
@@ -123,7 +123,7 @@ void addExpense()
     }
 
     printf("Enter description: ");
-    scanf(" %49[^\n]", e[count].description);
+    scanf(" %49[^\n]", a[count].description);
 
     printf("Enter amount: Rs ");
     scanf("%f", &amount);
@@ -134,8 +134,8 @@ void addExpense()
         return;
     }
 
-    e[count].amount = amount;
-    e[count].id = nextId;
+    a[count].amount = amount;
+    a[count].id = nextId;
 
     count++;
     nextId++;
@@ -148,8 +148,7 @@ void addExpense()
 
 void viewExpenses();
 
-void viewExpenses()
-{
+void viewExpenses(){
     int i;
 
     if(count == 0)
@@ -165,10 +164,10 @@ void viewExpenses()
     for(i = 0; i < count; i++)
     {
         printf("%d\t%s\tRs %.2f\t%s\n",
-               e[i].id,
-               e[i].category,
-               e[i].amount,
-               e[i].description);
+               a[i].id,
+               a[i].category,
+               a[i].amount,
+               a[i].description);
     }
 }
 
@@ -179,8 +178,8 @@ int main()
 {
     int choice;
 
-    do
-    {
+    do{
+
         printf("\n=========================================\n");
         printf("              PENNYWISE\n");
         printf("       PERSONAL EXPENSE TRACKER\n");
@@ -204,8 +203,8 @@ int main()
         printf("Enter your choice: ");
         scanf("%d", &choice);
 
-        switch(choice)
-        {
+        switch(choice){
+            
             case 1:
                 addIncome();
                 break;

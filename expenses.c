@@ -9,8 +9,7 @@ struct Expense
     float amount;
 };
 
-struct Expense e[100];
-
+struct Expense a[100];
 int count = 0;
 int nextId = 1;
 
@@ -19,22 +18,20 @@ int nextId = 1;
 
 void searchExpense();
 
-void searchExpense()
-{
+void searchExpense(){
     int id, i;
 
     printf("\nEnter expense ID to search: ");
     scanf("%d", &id);
 
-    for(i = 0; i < count; i++)
-    {
-        if(e[i].id == id)
+    for(i = 0; i < count; i++){
+        if(a[i].id == id)
         {
             printf("\nExpense Found!\n");
-            printf("ID: %d\n", e[i].id);
-            printf("Category: %s\n", e[i].category);
-            printf("Description: %s\n", e[i].description);
-            printf("Amount: Rs %.2f\n", e[i].amount);
+            printf("ID: %d\n", a[i].id);
+            printf("Category: %s\n", a[i].category);
+            printf("Description: %s\n", a[i].description);
+            printf("Amount: Rs %.2f\n", a[i].amount);
 
             return;
         }
@@ -59,14 +56,14 @@ void editExpense()
 
     for(i = 0; i < count; i++)
     {
-        if(e[i].id == id)
+        if(a[i].id == id)
         {
-            printf("\nOld description: %s\n", e[i].description);
+            printf("\nOld description: %s\n", a[i].description);
 
             printf("Enter new description: ");
             scanf(" %49[^\n]", description);
 
-            printf("Old amount: Rs %.2f\n", e[i].amount);
+            printf("Old amount: Rs %.2f\n", a[i].amount);
 
             printf("Enter new amount: Rs ");
             scanf("%f", &amount);
@@ -77,8 +74,8 @@ void editExpense()
                 return;
             }
 
-            strcpy(e[i].description, description);
-            e[i].amount = amount;
+            strcpy(a[i].description, description);
+            a[i].amount = amount;
 
             printf("Expense updated successfully!\n");
             return;
@@ -103,7 +100,7 @@ void deleteExpense()
 
     for(i = 0; i < count; i++)
     {
-        if(e[i].id == id)
+        if(a[i].id == id)
         {
             position = i;
             break;
@@ -118,7 +115,7 @@ void deleteExpense()
 
     for(i = position; i < count - 1; i++)
     {
-        e[i] = e[i + 1];
+        a[i] = a[i + 1];
     }
 
     count--;
